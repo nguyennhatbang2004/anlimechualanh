@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Góc Nhỏ Bình Yên - Chữa Lành Sau Ngày Dài</title>
+    <!-- Google Fonts for cozy and friendly typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background overlay for day/night dimmer -->
+    <div id="room-dimmer" class="room-dimmer"></div>
+
+    <!-- Weather canvas effect (rain/snow particles) -->
+    <canvas id="weather-canvas" class="weather-canvas"></canvas>
+
+    <!-- Main Container -->
+    <main class="app-container">
+        <!-- Cozy Room Visualization Area -->
+        <section class="room-section">
+            <!-- Header title inside the room -->
+            <header class="room-header">
+                <h1>Góc Nhỏ Bình Yên <i class="fa-solid fa-moon text-yellow"></i></h1>
+                <p>Nơi gác lại âu lo và vỗ về tâm hồn bạn...</p>
+            </header>
+
+            <!-- Room interactive background canvas or container -->
+            <div class="interactive-room" id="interactive-room" style="background-image: url('assets/cozy_bedroom.png');">
+                
+                <!-- Cozy Interactive Window -->
+                <div class="interactive-window-hitbox" id="window-trigger" title="Nhấp để thay đổi thời tiết ngoài trời">
+                    <span class="tooltip">Thời tiết: <span id="weather-status-text">Đêm sao</span></span>
+                    <!-- Window glow effect -->
+                    <div class="window-glow" id="window-glow"></div>
+                </div>
+
+                <!-- Night Lamp Light Bulb Switch -->
+                <div class="interactive-lamp" id="lamp-trigger" title="Nhấp để bật/tắt đèn ngủ">
+                    <div class="lamp-cord"></div>
+                    <div class="lamp-switch"></div>
+                    <span class="tooltip">Bật/Tắt Đèn</span>
+                </div>
+
+                <!-- Cup of Steaming Hot Tea -->
+                <div class="interactive-tea" id="tea-trigger" title="Nhấp để uống một ngụm trà nóng ấm">
+                    <div class="steam-container" id="steam-container"></div>
+                    <div class="tea-cup-glow"></div>
+                    <span class="tooltip">Trà ấm</span>
+                </div>
+
+                <!-- Chibi Anime Character Frame (Sticker/Polaroid style) -->
+                <div class="chibi-character-container" id="chibi-character-container" title="Nhấp vào để trò chuyện với bé Chibi">
+                    <!-- Dialogue Speech Bubble -->
+                    <div class="dialogue-bubble" id="dialogue-bubble">
+                        <span id="dialogue-text">Chào cậu! Hôm nay cậu đã vất vả nhiều rồi... Để tớ làm bạn với cậu nhé!</span>
+                        <div class="bubble-arrow"></div>
+                    </div>
+                    
+                    <!-- Emote sparks/floating elements -->
+                    <div class="emote-container" id="emote-container"></div>
+
+                    <!-- The Chibi Image Frame -->
+                    <div class="chibi-frame">
+                        <img src="assets/chibi_character.png" alt="Chibi Character" id="chibi-avatar">
+                        <div class="chibi-interactive-indicator">
+                            <i class="fa-solid fa-heart fa-beat"></i>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- UI Glassmorphic Interactive Dashboard -->
+        <section class="dashboard-section">
+            <!-- Navigation Tabs -->
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="music-tab">
+                    <i class="fa-solid fa-music"></i>
+                    <span>Âm Nhạc</span>
+                </button>
+                <button class="tab-btn" data-tab="worries-tab">
+                    <i class="fa-solid fa-fire-burner"></i>
+                    <span>Trút Âu Lo</span>
+                </button>
+                <button class="tab-btn" data-tab="breathing-tab">
+                    <i class="fa-solid fa-wind"></i>
+                    <span>Nhịp Thở</span>
+                </button>
+                <button class="tab-btn" data-tab="affirmation-tab">
+                    <i class="fa-solid fa-jar"></i>
+                    <span>Hũ Chữa Lành</span>
+                </button>
+            </nav>
+
+            <!-- Tab Content Wrapper -->
+            <div class="tab-content-container">
+                
+                <!-- Tab 1: Music Player & Sound Mixer -->
+                <div class="tab-content active" id="music-tab">
+                    <div class="music-player-panel">
+                        <h3 class="panel-title"><i class="fa-solid fa-compact-disc fa-spin spinner-status"></i> Trình Trộn Âm Thanh Lofi</h3>
+                        
+                        <!-- Lofi Track selector -->
+                        <div class="current-track-card">
+                            <div class="track-info">
+                                <span class="track-label">Đang phát:</span>
+                                <span id="track-name" class="track-title">Lofi Chill Beats #1</span>
+                            </div>
+                            <div class="track-controls">
+                                <button class="btn-ctrl" id="prev-track" title="Bài trước"><i class="fa-solid fa-backward-step"></i></button>
+                                <button class="btn-play-pause" id="play-pause" title="Phát/Tạm dừng"><i class="fa-solid fa-play"></i></button>
+                                <button class="btn-ctrl" id="next-track" title="Bài tiếp theo"><i class="fa-solid fa-forward-step"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- Audio mixing controls -->
+                        <div class="audio-mixers">
+                            <div class="mixer-row">
+                                <div class="mixer-info">
+                                    <i class="fa-solid fa-music"></i>
+                                    <span>Lofi Music</span>
+                                </div>
+                                <input type="range" id="volume-lofi" class="mixer-slider" min="0" max="1" step="0.05" value="0.4">
+                            </div>
+
+                            <div class="mixer-row">
+                                <div class="mixer-info">
+                                    <i class="fa-solid fa-cloud-showers-heavy"></i>
+                                    <span>Tiếng Mưa Rơi</span>
+                                </div>
+                                <input type="range" id="volume-rain" class="mixer-slider" min="0" max="1" step="0.05" value="0">
+                            </div>
+
+                            <div class="mixer-row">
+                                <div class="mixer-info">
+                                    <i class="fa-solid fa-fire"></i>
+                                    <span>Lửa Trại Tí Tách</span>
+                                </div>
+                                <input type="range" id="volume-fire" class="mixer-slider" min="0" max="1" step="0.05" value="0">
+                            </div>
+
+                            <div class="mixer-row">
+                                <div class="mixer-info">
+                                    <i class="fa-solid fa-wind"></i>
+                                    <span>Gió Đêm Rì Rào</span>
+                                </div>
+                                <input type="range" id="volume-wind" class="mixer-slider" min="0" max="1" step="0.05" value="0">
+                            </div>
+                        </div>
+
+                        <p class="panel-tip"><i class="fa-solid fa-lightbulb"></i> Kéo thanh âm lượng để phối nhạc nền thiên nhiên ấm áp theo cách của bạn!</p>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Worries Burner -->
+                <div class="tab-content" id="worries-tab">
+                    <div class="worries-panel">
+                        <h3 class="panel-title"><i class="fa-solid fa-dumpster-fire"></i> Đốt Đi Những Muộn Phiền</h3>
+                        <p class="panel-desc">Hãy viết xuống đây những áp lực, nỗi buồn hay mệt mỏi mà cậu phải gánh chịu hôm nay. Đốm lửa ấm áp của căn phòng sẽ thiêu rụi chúng thành những hạt bụi lấp lánh cát tường...</p>
+                        
+                        <div class="worry-input-container">
+                            <textarea id="worry-text" placeholder="Hôm nay tớ cảm thấy mệt mỏi vì..." maxlength="500"></textarea>
+                            <div class="char-counter"><span id="worry-char-count">0</span>/500</div>
+                        </div>
+
+                        <button id="burn-btn" class="btn-action">
+                            <i class="fa-solid fa-fire-burner"></i> Trút Bỏ & Đốt Thư
+                        </button>
+
+                        <div class="burn-animation-area" id="burn-area">
+                            <canvas id="burn-canvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Breathing Exercise Guide -->
+                <div class="tab-content" id="breathing-tab">
+                    <div class="breathing-panel">
+                        <h3 class="panel-title"><i class="fa-solid fa-clock-rotate-left"></i> Nhịp Thở Bình Yên</h3>
+                        <p class="panel-desc">Nhịp thở chậm giúp kích hoạt hệ thần kinh phó giao cảm, xoa dịu nhịp tim và tâm trí. Hãy thở cùng vòng tròn bên dưới nhé.</p>
+
+                        <!-- Breathing visualization -->
+                        <div class="breathing-exercise-container">
+                            <div class="breathing-circle-outer">
+                                <div class="breathing-circle-inner" id="breathing-circle"></div>
+                                <div class="breathing-text" id="breathing-text-guide">Sẵn sàng</div>
+                            </div>
+                        </div>
+
+                        <div class="breathing-controls">
+                            <div class="duration-display">Trạng thái: <span id="breathing-timer" class="highlight-text">Tạm dừng</span></div>
+                            <button id="breathing-toggle-btn" class="btn-action">
+                                <i class="fa-solid fa-play"></i> Bắt đầu bài tập thở
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 4: Affirmation Jar -->
+                <div class="tab-content" id="affirmation-tab">
+                    <div class="jar-panel">
+                        <h3 class="panel-title"><i class="fa-solid fa-gift"></i> Hũ Quà May Mắn & Chữa Lành</h3>
+                        <p class="panel-desc">Chiếc hũ thủy tinh này chứa đựng những ngôi sao giấy chở đầy thông điệp ngọt ngào. Hãy mở một ngôi sao và nhận thông điệp dành riêng cho cậu lúc này.</p>
+
+                        <div class="jar-visualization" id="jar-trigger">
+                            <div class="jar-glow"></div>
+                            <i class="fa-solid fa-jar fa-shake jar-icon"></i>
+                            <div class="stars-inside">
+                                <i class="fa-solid fa-star star-1"></i>
+                                <i class="fa-solid fa-star star-2"></i>
+                                <i class="fa-solid fa-star star-3"></i>
+                                <i class="fa-solid fa-star star-4"></i>
+                            </div>
+                            <span class="click-instruction">Nhấp vào chiếc hũ để mở thư</span>
+                        </div>
+
+                        <!-- Modal dialogue inside dashboard / popup card -->
+                        <div class="affirmation-card" id="affirmation-card">
+                            <div class="card-close" id="card-close-btn">&times;</div>
+                            <div class="card-sparkle"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                            <p class="card-quote" id="affirmation-quote">"Cậu đã làm rất tốt ngày hôm nay rồi. Hãy nhắm mắt lại, đắp chăn ấm và cho bản thân nghỉ ngơi nhé!"</p>
+                            <span class="card-author">- Gửi Cậu Bằng Cả Sự Ấm Áp -</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Hidden audio players for audio mixing -->
+    <audio id="audio-lofi" loop></audio>
+    <audio id="audio-rain" src="https://www.soundjay.com/nature/sounds/rain-07.mp3" loop></audio>
+    <audio id="audio-fire" src="https://www.soundjay.com/nature/sounds/fire-1.mp3" loop></audio>
+    <audio id="audio-wind" src="https://www.soundjay.com/nature/sounds/wind-night-01.mp3" loop></audio>
+
+    <script src="app.js"></script>
+</body>
+</html>

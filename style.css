@@ -1,0 +1,1139 @@
+/* ==========================================================================
+   CSS SYSTEM - GÓC NHỎ BÌNH YÊN
+   ========================================================================== */
+
+/* Design Tokens & Theme Variables */
+:root {
+    --font-heading: 'Outfit', sans-serif;
+    --font-body: 'Quicksand', sans-serif;
+
+    /* Cozy HSL Color Palette */
+    --color-bg-light: hsl(230, 40%, 12%);
+    --color-bg-dark: hsl(230, 45%, 6%);
+    --color-text-main: hsl(220, 30%, 93%);
+    --color-text-muted: hsl(220, 20%, 75%);
+    --color-primary: hsl(340, 95%, 78%); /* Soft pink */
+    --color-primary-glow: hsla(340, 95%, 78%, 0.4);
+    --color-secondary: hsl(260, 85%, 80%); /* Lavender */
+    --color-secondary-glow: hsla(260, 85%, 80%, 0.3);
+    --color-accent: hsl(40, 100%, 70%); /* Candle light yellow */
+    --color-accent-glow: hsla(40, 100%, 70%, 0.4);
+    --color-teal: hsl(175, 75%, 70%); /* Mint tea */
+    
+    /* Glassmorphism settings */
+    --glass-bg: rgba(20, 20, 35, 0.45);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-glow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+    --glass-blur: blur(16px);
+}
+
+/* Reset & Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-box: border-box;
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--color-bg-dark);
+    color: var(--color-text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Scrollbar customization */
+::-webkit-scrollbar {
+    width: 6px;
+}
+::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.2);
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-primary);
+}
+
+/* ==========================================================================
+   AMBIENT OVERLAYS
+   ========================================================================== */
+
+/* Room Dimmer (Day/Night Lamp Overlay) */
+.room-dimmer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle at 75% 65%, transparent 20%, rgba(5, 5, 20, 0.65) 70%);
+    pointer-events: none;
+    z-index: 5;
+    transition: opacity 1.2s cubic-bezier(0.25, 1, 0.5, 1);
+    opacity: 0; /* Default lamp is ON (lit, dimmer is inactive) */
+}
+
+/* Night state when lamp is OFF (dimmer active) */
+body.lamp-off .room-dimmer {
+    opacity: 1;
+}
+
+/* Canvas overlay for particle weather effects */
+.weather-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 4;
+}
+
+/* ==========================================================================
+   APP CONTAINER
+   ========================================================================== */
+
+.app-container {
+    width: 100%;
+    max-width: 1200px;
+    min-height: 90vh;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 2rem;
+    z-index: 10;
+}
+
+@media (max-width: 992px) {
+    .app-container {
+        grid-template-columns: 1fr;
+        max-width: 680px;
+        margin: 1rem auto;
+    }
+}
+
+/* ==========================================================================
+   interactive room section
+   ========================================================================== */
+
+.room-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.room-header h1 {
+    font-family: var(--font-heading);
+    font-size: 2.2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #fff, var(--color-primary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.room-header p {
+    font-size: 0.95rem;
+    color: var(--color-text-muted);
+}
+
+.text-yellow {
+    color: var(--color-accent);
+    filter: drop-shadow(0 0 8px var(--color-accent-glow));
+}
+
+/* Căn phòng tương tác chính */
+.interactive-room {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 24px;
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), 
+                inset 0 0 80px rgba(0, 0, 0, 0.3),
+                0 0 1px 1px var(--glass-border);
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+}
+
+/* Default day filter on room */
+.interactive-room::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(253, 203, 110, 0.05); /* Warm light overlay */
+    pointer-events: none;
+    transition: background 1.2s;
+    z-index: 2;
+}
+
+body.lamp-off .interactive-room::after {
+    background: rgba(43, 40, 80, 0.25); /* Cooler blueish overlay */
+}
+
+/* Interactive Hitbox Elements */
+.interactive-window-hitbox {
+    position: absolute;
+    top: 13%;
+    left: 45%;
+    width: 20%;
+    height: 38%;
+    cursor: pointer;
+    z-index: 3;
+    border-radius: 8px;
+    transition: background 0.3s;
+}
+
+.interactive-window-hitbox:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.window-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    box-shadow: inset 0 0 15px rgba(255, 255, 255, 0.1);
+    transition: box-shadow 0.5s;
+}
+
+.interactive-window-hitbox:hover .window-glow {
+    box-shadow: inset 0 0 25px rgba(255, 255, 255, 0.2), 0 0 15px rgba(255, 255, 255, 0.1);
+}
+
+/* Lamp Switch Interactive */
+.interactive-lamp {
+    position: absolute;
+    top: 50%;
+    left: 78%;
+    width: 32px;
+    height: 50px;
+    cursor: pointer;
+    z-index: 3;
+}
+
+.lamp-cord {
+    width: 2px;
+    height: 30px;
+    background: #444;
+    margin: 0 auto;
+    transition: transform 0.2s;
+}
+
+.lamp-switch {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    margin: -2px auto 0;
+    box-shadow: 0 0 8px var(--color-accent-glow);
+}
+
+.interactive-lamp:hover .lamp-cord {
+    transform: scaleY(1.15);
+}
+
+/* Cup of Tea */
+.interactive-tea {
+    position: absolute;
+    top: 73%;
+    left: 38%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    z-index: 3;
+}
+
+.tea-cup-glow {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: rgba(255, 165, 0, 0);
+    transition: background 0.3s, box-shadow 0.3s;
+}
+
+.interactive-tea:hover .tea-cup-glow {
+    background: rgba(255, 165, 0, 0.1);
+    box-shadow: 0 0 10px 5px rgba(255, 165, 0, 0.15);
+}
+
+/* Tea cup steam effect */
+.steam-container {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 25px;
+    pointer-events: none;
+}
+
+.steam-bubble {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    animation: rise-steam 2s infinite ease-out;
+}
+
+@keyframes rise-steam {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.8);
+    }
+    10% {
+        opacity: 0.5;
+    }
+    50% {
+        transform: translate(calc(-50% + 5px), -12px) scale(1.2);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(calc(-50% - 5px), -25px) scale(1.6);
+    }
+}
+
+/* Tooltips */
+.tooltip {
+    position: absolute;
+    bottom: -32px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    background: rgba(10, 10, 20, 0.85);
+    color: var(--color-text-main);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+}
+
+.interactive-window-hitbox:hover .tooltip,
+.interactive-lamp:hover .tooltip,
+.interactive-tea:hover .tooltip,
+.chibi-character-container:hover .tooltip {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+/* ==========================================================================
+   CHIBI ANIME CHARACTER CONTAINER & SPEECH
+   ========================================================================== */
+
+.chibi-character-container {
+    position: absolute;
+    top: 55%;
+    left: 10%;
+    width: 140px;
+    height: 140px;
+    z-index: 3;
+    cursor: pointer;
+}
+
+/* The picture frame styling (polaroid mockup style inside room) */
+.chibi-frame {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    padding: 8px 8px 24px 8px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35), 0 0 1px 1px rgba(0, 0, 0, 0.1);
+    transform: rotate(-3deg);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s;
+    position: relative;
+    overflow: hidden;
+}
+
+.chibi-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #f0f0f0;
+}
+
+/* Cute animated indicator on frame hover */
+.chibi-interactive-indicator {
+    position: absolute;
+    bottom: 4px;
+    right: 8px;
+    font-size: 0.8rem;
+    color: var(--color-primary);
+    opacity: 0.6;
+    transition: opacity 0.3s;
+}
+
+.chibi-character-container:hover .chibi-frame {
+    transform: scale(1.05) rotate(1deg);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.45), 0 0 0 2px var(--color-primary);
+}
+
+.chibi-character-container:hover .chibi-interactive-indicator {
+    opacity: 1;
+}
+
+/* Speech Dialogue Bubble */
+.dialogue-bubble {
+    position: absolute;
+    top: -75px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    width: 220px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    padding: 10px 14px;
+    border-radius: 14px;
+    box-shadow: var(--glass-glow);
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--color-text-main);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.30s cubic-bezier(0.25, 1, 0.5, 1), 
+                transform 0.30s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    z-index: 10;
+}
+
+.dialogue-bubble.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+}
+
+.bubble-arrow {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid var(--glass-border);
+}
+
+.bubble-arrow::after {
+    content: '';
+    position: absolute;
+    bottom: 1px;
+    left: -8px;
+    width: 0;
+    height: 0;
+    border-left: 8px solid transparent;
+    border-right: 8px solid transparent;
+    border-top: 8px solid rgba(25, 25, 40, 0.95);
+}
+
+/* Emote particles */
+.emote-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9;
+}
+
+.emote-particle {
+    position: absolute;
+    color: var(--color-primary);
+    font-size: 1.2rem;
+    pointer-events: none;
+    animation: fade-up-emote 1.5s forwards ease-out;
+}
+
+@keyframes fade-up-emote {
+    0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.6);
+    }
+    100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(1.2);
+    }
+}
+
+/* ==========================================================================
+   UI GLASSMORPHISM DASHBOARD
+   ========================================================================== */
+
+.dashboard-section {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-glow);
+    border-radius: 24px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    overflow: hidden;
+}
+
+/* Tab Navigation */
+.nav-tabs {
+    display: flex;
+    background: rgba(0, 0, 0, 0.25);
+    border-radius: 16px;
+    padding: 5px;
+    gap: 5px;
+}
+
+.tab-btn {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 10px 6px;
+    color: var(--color-text-muted);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.75rem;
+    transition: all 0.3s ease;
+}
+
+.tab-btn i {
+    font-size: 1.1rem;
+}
+
+.tab-btn:hover {
+    color: var(--color-text-main);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.tab-btn.active {
+    color: var(--color-primary);
+    background: var(--glass-border);
+    box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.05);
+}
+
+@media (min-width: 480px) {
+    .tab-btn {
+        flex-direction: row;
+        justify-content: center;
+        padding: 12px 14px;
+        font-size: 0.85rem;
+    }
+}
+
+/* Tab Content */
+.tab-content-container {
+    flex-grow: 1;
+    position: relative;
+}
+
+.tab-content {
+    display: none;
+    animation: fade-in-tab 0.4s ease-out forwards;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+@keyframes fade-in-tab {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Shared Panel Typography */
+.panel-title {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.panel-desc {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    margin-bottom: 1.25rem;
+}
+
+.panel-tip {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.panel-tip i {
+    color: var(--color-accent);
+}
+
+/* ==========================================================================
+   TAB 1: MUSIC PLAYER & MIXER
+   ========================================================================== */
+
+.spinner-status {
+    color: var(--color-secondary);
+}
+
+.current-track-card {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+@media (min-width: 480px) {
+    .current-track-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.track-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.track-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--color-text-muted);
+}
+
+.track-title {
+    font-family: var(--font-heading);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+}
+
+.track-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-ctrl {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--color-text-muted);
+    font-size: 1.1rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-ctrl:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.btn-play-pause {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    border: none;
+    outline: none;
+    color: #fff;
+    font-size: 1.1rem;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px var(--color-primary-glow);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-play-pause:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px var(--color-primary-glow);
+}
+
+.btn-play-pause:active {
+    transform: scale(0.95);
+}
+
+/* Audio Mixers */
+.audio-mixers {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mixer-row {
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.mixer-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--color-text-main);
+    width: 120px;
+}
+
+.mixer-info i {
+    width: 16px;
+    text-align: center;
+    color: var(--color-primary);
+}
+
+/* Cozy Custom Range Sliders */
+.mixer-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex-grow: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    outline: none;
+    transition: background 0.3s;
+}
+
+.mixer-slider::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+}
+
+.mixer-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    margin-top: -5px;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    transition: transform 0.2s, background 0.2s;
+}
+
+.mixer-slider:hover::-webkit-slider-thumb {
+    background: var(--color-primary);
+    transform: scale(1.2);
+}
+
+.mixer-slider::-moz-range-thumb {
+    height: 16px;
+    width: 16px;
+    border-radius: 50%;
+    background: #fff;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    transition: transform 0.2s, background 0.2s;
+}
+
+.mixer-slider:hover::-moz-range-thumb {
+    background: var(--color-primary);
+    transform: scale(1.2);
+}
+
+/* ==========================================================================
+   TAB 2: WORRIES BURNER
+   ========================================================================== */
+
+.worries-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.worry-input-container {
+    position: relative;
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+.worry-input-container textarea {
+    width: 100%;
+    height: 120px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 14px;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    resize: none;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.worry-input-container textarea:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 12px rgba(255, 110, 150, 0.15);
+}
+
+.char-counter {
+    position: absolute;
+    bottom: 10px;
+    right: 14px;
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+}
+
+/* Generic Action Button */
+.btn-action {
+    background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+    border: none;
+    outline: none;
+    color: #fff;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 12px 24px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px rgba(255, 110, 150, 0.15);
+    transition: transform 0.2s, box-shadow 0.2s, background 0.3s;
+}
+
+.btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--color-primary-glow);
+}
+
+.btn-action:active {
+    transform: translateY(0);
+}
+
+/* Burn animation Canvas area */
+.burn-animation-area {
+    width: 100%;
+    height: 100px;
+    margin-top: 1rem;
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#burn-canvas {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+/* ==========================================================================
+   TAB 3: BREATHING GUIDE
+   ========================================================================== */
+
+.breathing-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.breathing-exercise-container {
+    width: 100%;
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+}
+
+.breathing-circle-outer {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.breathing-circle-inner {
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--color-primary-glow) 0%, var(--color-secondary-glow) 100%);
+    box-shadow: 0 0 20px var(--color-primary-glow), 
+                inset 0 0 15px rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transform: scale(1);
+    transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.breathing-text {
+    position: relative;
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+    z-index: 2;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    letter-spacing: 0.5px;
+    pointer-events: none;
+}
+
+/* Scale animations helper classes */
+.breathing-circle-inner.inhale {
+    transform: scale(1.35);
+    background: radial-gradient(circle, var(--color-teal) 0%, var(--color-primary-glow) 100%);
+    box-shadow: 0 0 30px hsla(175, 75%, 70%, 0.4);
+}
+
+.breathing-circle-inner.hold {
+    transform: scale(1.35);
+    background: radial-gradient(circle, var(--color-accent-glow) 0%, var(--color-secondary-glow) 100%);
+    box-shadow: 0 0 35px var(--color-accent-glow);
+}
+
+.breathing-circle-inner.exhale {
+    transform: scale(0.8);
+    background: radial-gradient(circle, var(--color-primary-glow) 0%, rgba(20, 20, 35, 0.5) 100%);
+    box-shadow: 0 0 15px var(--color-primary-glow);
+}
+
+.duration-display {
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.highlight-text {
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+.breathing-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+/* ==========================================================================
+   TAB 4: AFFIRMATION JAR
+   ========================================================================== */
+
+.jar-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.jar-visualization {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    margin-top: 1rem;
+}
+
+.jar-icon {
+    font-size: 5rem;
+    color: var(--color-secondary);
+    filter: drop-shadow(0 0 15px rgba(200, 150, 255, 0.4));
+    transition: transform 0.3s;
+    z-index: 2;
+}
+
+.jar-glow {
+    position: absolute;
+    width: 80px;
+    height: 90px;
+    background: radial-gradient(circle, var(--color-primary-glow) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    animation: pulse-glow 3s infinite alternate;
+}
+
+@keyframes pulse-glow {
+    0% {
+        transform: scale(0.9);
+        opacity: 0.4;
+    }
+    100% {
+        transform: scale(1.3);
+        opacity: 0.8;
+    }
+}
+
+.stars-inside {
+    position: absolute;
+    width: 50px;
+    height: 60px;
+    z-index: 3;
+    pointer-events: none;
+    top: 55px;
+}
+
+.stars-inside i {
+    position: absolute;
+    color: var(--color-accent);
+    font-size: 0.6rem;
+    animation: wander-stars 4s infinite linear;
+}
+
+.star-1 { top: 10%; left: 20%; animation-delay: 0s !important; }
+.star-2 { top: 40%; left: 60%; animation-delay: 1s !important; }
+.star-3 { top: 70%; left: 30%; animation-delay: 2.2s !important; }
+.star-4 { top: 30%; left: 10%; animation-delay: 1.5s !important; }
+
+@keyframes wander-stars {
+    0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0.3; }
+    50% { transform: translateY(-8px) rotate(180deg) scale(1.1); opacity: 0.9; }
+    100% { transform: translateY(0) rotate(360deg) scale(0.8); opacity: 0.3; }
+}
+
+.click-instruction {
+    font-size: 0.7rem;
+    color: var(--color-text-muted);
+    margin-top: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.jar-visualization:hover .jar-icon {
+    transform: scale(1.08) translateY(-4px);
+    color: var(--color-primary);
+}
+
+/* Affirmation Paper Popup card */
+.affirmation-card {
+    position: absolute;
+    top: 10%;
+    width: 90%;
+    max-width: 320px;
+    background: linear-gradient(135deg, hsl(230, 30%, 15%), hsl(240, 25%, 10%));
+    border: 1px solid var(--color-primary);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 15px var(--color-primary-glow);
+    display: none; /* Controlled by JS */
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 12px;
+    z-index: 15;
+    animation: pop-card 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+@keyframes pop-card {
+    0% {
+        opacity: 0;
+        transform: scale(0.7) translateY(20px);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.card-close {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    font-size: 1.3rem;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.card-close:hover {
+    color: var(--color-primary);
+}
+
+.card-sparkle {
+    font-size: 1.5rem;
+    color: var(--color-accent);
+    filter: drop-shadow(0 0 8px var(--color-accent-glow));
+    animation: spin-sparkle 6s infinite linear;
+}
+
+@keyframes spin-sparkle {
+    100% { transform: rotate(360deg); }
+}
+
+.card-quote {
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #fff;
+    font-style: italic;
+}
+
+.card-author {
+    font-size: 0.75rem;
+    color: var(--color-primary);
+    font-weight: 600;
+}
